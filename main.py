@@ -1,39 +1,42 @@
-# main.py — арена с тремя врагами
-from heroes import Hero
-from enemies import Enemy
-from main_random_enemy import ENEMY_DATA
+# main.py — бій героя з босом (Dungeon Code, версія 0.3)
+from heroes import Warrior, Mage, Rogue
+from enemies import Boss
+from items import Weapon, Potion
 
-hero = Hero("Nova", "Маг")
+CLASSES = {"1": Warrior, "2": Mage, "3": Rogue}
 
-print("Герой:", hero)
-print("\n=== АРЕНА ===")
+choice = input("Обери героя: 1 — Воїн, 2 — Маг, 3 — Розвідник: ")
+name = input("Ім'я героя: ")
+hero = CLASSES.get(choice, Mage)(name)
 
-defeated = 0
+sword = Weapon("Меч новачка", 4)
+hero.inventory.add(sword)
+hero.inventory.add(Potion("Мале зілля", 30))
+sword.equip(hero)
 
-for data in ENEMY_DATA:
-    enemy = Enemy(**data)
+boss = Boss("Король гоблінів", 170, 11)
+print(hero)
+print(boss)
 
-    print("\nНа арену выходит:", enemy)
-
-    round_no = 1
-
-    while hero.is_alive() and enemy.is_alive():
-        print(f"\n--- Раунд {round_no} ---")
-
-        damage = hero.hit(enemy)
-        print(f"{hero.name} б'є {enemy.name}: -{damage} HP")
-
-        if enemy.is_alive():
-            damage = enemy.hit(hero)
-            print(f"{enemy.name} б'є {hero.name}: -{damage} HP")
-
-        round_no += 1
-
-    if hero.is_alive():
-        print(f"{enemy.name} переможений!")
-        defeated += 1
+round_no = 1
+while hero.is_alive() and boss.is_alive():
+    print(f"\n--- Раунд {round_no} ---")
+    if round_no % 3 == 0:
+        damage = hero.special(boss)
+        print(f"{hero.name} — особливий удар! -{damage}  (у боса {boss.hp} HP)")
     else:
-        print("Поразка! Герой загинув.")
-        break
+        damage = hero.hit(boss)
+        print(f"{hero.name} б'є {boss.name}: -{damage}  (у боса {boss.hp} HP)")
 
-print(f"\nПереможено ворогів: {defeated} з {len(ENEMY_DATA)}")
+    if boss.is_alive():
+        damage = boss.hit(hero)
+        print(f"{boss.name} б'є {hero.name}: -{damage}  (у героя {hero.hp} HP)")
+
+    if hero.is_alive() and hero.hp < hero.max_hp * 0.4:
+        potion = hero.inventory.use_potion(hero)
+        if potion:
+            print(f"{hero.name} п'є «{potion.name}»: HP {hero.hp}")
+
+    round_no += 1
+
+print("\nПеремога!" if hero.is_alive() else "\nПоразка...")

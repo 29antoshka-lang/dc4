@@ -1,5 +1,7 @@
 # heroes.py — клас Hero для гри Dungeon Code (версія 0.2)
 import random
+from items import Inventory
+from characters import Character
 
 CLASSES = {
     "Воїн": {"hp": (110, 140), "attack": (10, 16)},
@@ -8,41 +10,60 @@ CLASSES = {
     "Некромант": {"hp": (75, 95), "attack": (14, 22)},
 }
 
+class Hero(Character):
+    title = "Герой"
 
-class Hero:
-    game = "Dungeon Code"  # атрибут класу: спільний для всіх героїв
-    count = 0              # скільки героїв уже створено
-
-    def __init__(self, name, hero_class):
-        stats = CLASSES[hero_class]
-        self.name = name
-        self.hero_class = hero_class
-        self.max_hp = random.randint(*stats["hp"])
-        self._hp = self.max_hp
-        self.attack = random.randint(*stats["attack"])
-        Hero.count += 1
-
-    @property
-    def hp(self):
-        return self._hp
-
-    @hp.setter
-    def hp(self, value):
-        # HP не може бути меншим за 0 і більшим за максимум
-        self._hp = max(0, min(value, self.max_hp))
-
-    def is_alive(self):
-        return self._hp > 0
-
-    def take_damage(self, amount):
-        self.hp -= amount
-
-    def hit(self, target):
-        target.take_damage(self.attack)
-        return self.attack
+    def __init__(self, name, max_hp, attack):
+        super().__init__(name, max_hp, attack)
+        self.inventory = Inventory()  # композиція: у героя є інвентар
+    
+    def special(self, target):
+        """Особливий удар. Кожен клас перевизначає його по-своєму."""
+        return self.hit(target)
 
     def __str__(self):
-        return f"{self.name} ({self.hero_class}) HP {self.hp}/{self.max_hp} ATK {self.attack}"
+        return f"{self.title} {super().__str__()}"
 
-    def __repr__(self):
-        return f"Hero({self.name!r}, {self.hero_class!r})"
+class Warrior(Hero):
+    title = "Воїн"
+
+    def __init__(self, name):
+        super().__init__(name, random.randint(110, 140), random.randint(10, 16))
+
+    def special(self, target):
+        """Удар щитом: шкода x1.5."""
+        damage = int(self.attack * 1.5)
+        target.take_damage(damage)
+        return damage
+
+
+class Mage(Hero):
+    title = "Маг"
+
+    def __init__(self, name):
+        super().__init__(name, random.randint(70, 90), random.randint(16, 24))
+        self.mana = 30
+
+    def special(self, target):
+        """Вогняна куля: шкода x2, витрачає 10 мани."""
+        if self.mana < 10:
+            print(f"  {self.name}: мало мани, звичайний удар")
+            return self.hit(target)
+        self.mana -= 10
+        damage = self.attack * 2
+        target.take_damage(damage)
+        return damage
+
+
+class Rogue(Hero):
+    title = "Розвідник"
+
+    def __init__(self, name):
+        super().__init__(name, random.randint(80, 100), random.randint(12, 20))
+
+    def special(self, target):
+        """Підлий удар: x2, якщо ворог поранений (менше половини HP)."""
+        damage = self.attack * 2 if target.hp < target.max_hp / 2 else self.attack
+        target.take_damage(damage)
+        return damage
+   
