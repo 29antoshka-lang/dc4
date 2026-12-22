@@ -6,6 +6,7 @@ class Character:
         self.max_hp = max_hp
         self._hp = max_hp
         self.attack = attack
+        self.armor = None
 
     @property
     def hp(self):
@@ -19,11 +20,16 @@ class Character:
         return self._hp > 0
 
     def take_damage(self, amount):
+        # Уменьшаем урон, если у персонажа есть щит
+        if self.armor:
+            amount = max(0, amount - self.armor.power)
+
         self.hp -= amount
+        return amount
 
     def hit(self, target):
-        target.take_damage(self.attack)
-        return self.attack
+        damage = target.take_damage(self.attack)
+        return damage
 
     def __str__(self):
         return f"{self.name} HP {self.hp}/{self.max_hp} ATK {self.attack}"
