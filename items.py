@@ -1,4 +1,5 @@
-# items.py — предмети та інвентар (композиція: герой «має» інвентар)
+# items.py — предметы та інвентар
+
 class Item:
     def __init__(self, name, power=0, rarity="звичайний"):
         self.name = name
@@ -12,6 +13,11 @@ class Item:
 class Weapon(Item):
     def equip(self, hero):
         hero.attack += self.power
+
+
+class Shield(Item):
+    def equip(self, hero):
+        hero.armor = self
 
 
 class Potion(Item):
